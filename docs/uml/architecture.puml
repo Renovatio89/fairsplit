@@ -1,0 +1,64 @@
+@startuml
+title FairSplit — Architektura modulow
+
+package "shared" {
+  class User
+  class Expense
+  class Settlement
+  class ExpenseEvent
+  interface SplitStrategy
+  interface CurrencyConverter
+  interface Command
+  interface ReportExporter
+  interface ExpenseObserver
+}
+
+package "split" {
+  class ExpenseSplitter
+  class EqualSplitStrategy
+  class ExactSplitStrategy
+  class PercentageSplitStrategy
+}
+
+package "settlements" {
+  class ExternalExchangeRateClient
+  class ExternalCurrencyAdapter
+  class SettlementCalculator
+  class ExpenseStore
+  class AddExpenseCommand
+  class CommandManager
+}
+
+package "reports" {
+  class ReportBuilder
+  class ReportDirector
+  class ReportExporterCreator
+}
+
+package "notifications" {
+  class ExpenseEventPublisher
+  class GroupNotificationObserver
+  class AuditHistoryObserver
+}
+
+package "fairsplit" {
+  class FairSplitService
+}
+
+FairSplitService --> ExpenseSplitter
+FairSplitService --> ExternalCurrencyAdapter
+FairSplitService --> SettlementCalculator
+FairSplitService --> CommandManager
+FairSplitService --> ExpenseStore
+FairSplitService --> ReportDirector
+FairSplitService --> ReportExporterCreator
+FairSplitService --> ExpenseEventPublisher
+
+EqualSplitStrategy ..|> SplitStrategy
+ExactSplitStrategy ..|> SplitStrategy
+PercentageSplitStrategy ..|> SplitStrategy
+ExternalCurrencyAdapter ..|> CurrencyConverter
+AddExpenseCommand ..|> Command
+GroupNotificationObserver ..|> ExpenseObserver
+AuditHistoryObserver ..|> ExpenseObserver
+@enduml
